@@ -1,12 +1,19 @@
 import Link from "next/link";
 import { Logo } from "@/components/logo";
 
+const LEGAL_LINKS = [
+  { href: "/privacy", label: "Privacy" },
+  { href: "/terms", label: "Terms" },
+  { href: "/cookies", label: "Cookies" },
+  { href: "/data-request", label: "Data requests" },
+];
+
 const COLUMNS = [
   {
     title: "Platform",
     links: [
       { href: "/services", label: "Services" },
-      { href: "/agentic-sdlc", label: "Salesforce Delivery Agent" },
+      { href: "/dx-ai", label: "DX AI" },
       { href: "/register/company", label: "Hire talent" },
     ],
   },
@@ -55,6 +62,13 @@ export function SiteFooter() {
       <div className="border-t border-white/5">
         <div className="mx-auto flex max-w-7xl flex-wrap justify-between gap-4 px-6 py-6 text-xs text-slate-500">
           <p>© {new Date().getFullYear()} Developer Exchange. All rights reserved.</p>
+          <nav aria-label="Legal" className="flex flex-wrap gap-x-5 gap-y-2">
+            {LEGAL_LINKS.map((l) => (
+              <Link key={l.href} href={l.href} className="transition hover:text-white">
+                {l.label}
+              </Link>
+            ))}
+          </nav>
           <p>Salesforce, MuleSoft and related marks are trademarks of Salesforce, Inc.</p>
         </div>
       </div>

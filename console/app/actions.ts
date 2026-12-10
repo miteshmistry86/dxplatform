@@ -94,6 +94,71 @@ export async function setContactStatus(formData: FormData) {
 }
 
 // ---------------------------------------------------------------------------
+// Data requests (UK / EU GDPR). Handled manually; nothing here deletes personal data.
+// ---------------------------------------------------------------------------
+
+export async function saveDataRequest(_: FormState, formData: FormData): Promise<FormState> {
+  const owner = await requireOwner();
+  const parsed = z
+    .object({
+      id: z.uuid(),
+      status: z.enum(schema.dataRequestStatus.enumValues),
+      owner_notes: z.string().max(10000).nullable(),
+    })
+    .safeParse({
+      id: formData.get("id"),
+      status: formData.get("status"),
+      owner_notes: optional(formData.get("owner_notes")),
+    });
+  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Invalid input" };
+  const { id, status, owner_notes } = parsed.data;
+
+  const db = getDb();
+  const existing = await db.query.dataRequests.findFirst({ where: eq(schema.dataRequests.id, id) });
+  if (!existing) return { error: "This request no longer exists." };
+
+  const closed = status === "completed" || status === "rejected";
+  await db
+    .update(schema.dataRequests)
+    .set({ status, ownerNotes: owner_notes, resolvedAt: closed ? (existing.resolvedAt ?? new Date()) : null })
+    .where(eq(schema.dataRequests.id, id));
+  await audit(owner.id, "data_request.update", "data_requests", id, { status });
+  refresh();
+  return { ok: true, message: "Saved." };
+}
+
+// ---------------------------------------------------------------------------
+// DX AI access requests
+// ---------------------------------------------------------------------------
+
+export async function saveAccessRequest(_: FormState, formData: FormData): Promise<FormState> {
+  const owner = await requireOwner();
+  const parsed = z
+    .object({
+      id: z.uuid(),
+      status: z.enum(schema.accessRequestStatus.enumValues),
+      owner_notes: z.string().max(10000).nullable(),
+    })
+    .safeParse({
+      id: formData.get("id"),
+      status: formData.get("status"),
+      owner_notes: optional(formData.get("owner_notes")),
+    });
+  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Invalid input" };
+  const { id, status, owner_notes } = parsed.data;
+
+  const [updated] = await getDb()
+    .update(schema.accessRequests)
+    .set({ status, ownerNotes: owner_notes })
+    .where(eq(schema.accessRequests.id, id))
+    .returning({ id: schema.accessRequests.id });
+  if (!updated) return { error: "This request no longer exists." };
+  await audit(owner.id, "access_request.update", "access_requests", id, { status });
+  refresh();
+  return { ok: true, message: "Saved." };
+}
+
+// ---------------------------------------------------------------------------
 // Companies
 // ---------------------------------------------------------------------------
 

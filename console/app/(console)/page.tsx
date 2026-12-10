@@ -5,7 +5,7 @@ import { getDb, schema } from "@dx/db";
 import { Badge, Card, CardTitle, Empty, PageHeader, statusTone, type Tone } from "@/components/ui";
 import { requireOwner } from "@/lib/auth";
 import { describeAction } from "@/lib/activity";
-import { PROFILE_STATUS_LABELS, ROLE_LABELS, daysAgo, timeAgo } from "@/lib/utils";
+import { DATA_REQUEST_TYPE_LABELS, PROFILE_STATUS_LABELS, ROLE_LABELS, daysAgo, timeAgo } from "@/lib/utils";
 
 interface InboxItem {
   key: string;
@@ -38,6 +38,8 @@ export default async function DashboardPage() {
     contacts,
     companies,
     activity,
+    dataRequests,
+    accessRequests,
   ] = await Promise.all([
     db.select({ n: count() }).from(rp).where(inArray(rp.status, ["submitted", "screening"])),
     db.select({ n: count() }).from(rp).where(eq(rp.status, "listed")),
@@ -75,6 +77,18 @@ export default async function DashboardPage() {
       .leftJoin(schema.users, eq(schema.users.id, schema.auditLog.actorUserId))
       .orderBy(desc(schema.auditLog.createdAt))
       .limit(10),
+    db
+      .select({ id: schema.dataRequests.id, name: schema.dataRequests.name, type: schema.dataRequests.requestType, at: schema.dataRequests.createdAt })
+      .from(schema.dataRequests)
+      .where(eq(schema.dataRequests.status, "new"))
+      .orderBy(desc(schema.dataRequests.createdAt))
+      .limit(8),
+    db
+      .select({ id: schema.accessRequests.id, name: schema.accessRequests.name, company: schema.accessRequests.company, at: schema.accessRequests.createdAt })
+      .from(schema.accessRequests)
+      .where(eq(schema.accessRequests.status, "new"))
+      .orderBy(desc(schema.accessRequests.createdAt))
+      .limit(8),
   ]);
 
   const inbox: InboxItem[] = [
@@ -104,6 +118,24 @@ export default async function DashboardPage() {
       detail: c.interest ?? c.message.slice(0, 80),
       href: `/contacts?open=${c.id}`,
       at: c.createdAt,
+    })),
+    ...dataRequests.map((d) => ({
+      key: `d-${d.id}`,
+      kind: "Data request",
+      tone: "danger" as Tone,
+      title: d.name,
+      detail: `${DATA_REQUEST_TYPE_LABELS[d.type]} request`,
+      href: `/data-requests/${d.id}`,
+      at: d.at,
+    })),
+    ...accessRequests.map((a) => ({
+      key: `a-${a.id}`,
+      kind: "DX AI access",
+      tone: "brand" as Tone,
+      title: `${a.name} · ${a.company}`,
+      detail: "Requested access to DX AI",
+      href: `/access-requests/${a.id}`,
+      at: a.at,
     })),
     ...companies.map((o) => ({
       key: `o-${o.id}`,

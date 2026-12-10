@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useActionState } from "react";
 import { Button, Field, Input, Notice } from "@/components/ui";
 import { initialFormState } from "@/lib/form";
+import { PASSWORD_HINT } from "@/lib/password";
 import { signUp } from "../actions";
 import { submitWithFields } from "../submit-form";
 
@@ -45,7 +46,7 @@ export function RegisterForm({ accountType }: { accountType: "company" | "develo
       <Field label={accountType === "company" ? "Work email" : "Email"}>
         <Input name="email" type="email" required autoComplete="email" defaultValue={v.email} />
       </Field>
-      <Field label="Password" hint="8+ characters with an uppercase letter, a lowercase letter and a number.">
+      <Field label="Password" hint={PASSWORD_HINT}>
         <Input
           name="password"
           type="password"
@@ -58,6 +59,26 @@ export function RegisterForm({ accountType }: { accountType: "company" | "develo
       <Field label="Confirm password">
         <Input name="confirm_password" type="password" required minLength={8} maxLength={72} autoComplete="new-password" />
       </Field>
+      <label className="flex items-start gap-3 text-sm text-slate-300">
+        <input
+          type="checkbox"
+          name="accept_terms"
+          required
+          defaultChecked={v.accept_terms === "on"}
+          className="mt-0.5 h-4 w-4 shrink-0 rounded border-white/20 bg-ink-800 accent-indigo-500"
+        />
+        <span>
+          I agree to the{" "}
+          <Link href="/terms" target="_blank" className="text-indigo-300 underline-offset-2 hover:text-white hover:underline">
+            Terms of Use
+          </Link>{" "}
+          and have read the{" "}
+          <Link href="/privacy" target="_blank" className="text-indigo-300 underline-offset-2 hover:text-white hover:underline">
+            Privacy Policy
+          </Link>
+          .
+        </span>
+      </label>
       <Button type="submit" disabled={pending} className="w-full py-3">
         {pending ? "Creating account…" : "Create account"}
       </Button>

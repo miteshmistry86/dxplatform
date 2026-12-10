@@ -43,7 +43,7 @@ export default async function CompanyHome() {
           <Workflow className="text-brand-violet" size={22} />
           <h2 className="mt-4 text-lg font-semibold text-white">AI-powered delivery</h2>
           <p className="mt-1 text-sm text-slate-400">Add the Salesforce Delivery Agent to accelerate your project.</p>
-          <ButtonLink href="/agentic-sdlc" variant="secondary" className="mt-5">
+          <ButtonLink href="/dx-ai" variant="secondary" className="mt-5">
             Learn more <ArrowRight size={15} />
           </ButtonLink>
         </Card>

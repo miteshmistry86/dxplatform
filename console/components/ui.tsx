@@ -104,10 +104,10 @@ export function Badge({ tone = "neutral", className, ...props }: ComponentProps<
 }
 
 export function statusTone(status: string): Tone {
-  if (["listed", "approved", "fulfilled", "responded", "selected"].includes(status)) return "success";
-  if (["rejected", "inactive"].includes(status)) return "danger";
+  if (["listed", "approved", "fulfilled", "responded", "selected", "completed"].includes(status)) return "success";
+  if (["rejected", "inactive", "declined"].includes(status)) return "danger";
   if (["submitted", "new"].includes(status)) return "info";
-  if (["screening", "in_review", "matching", "call_scheduled", "interviewed", "pending"].includes(status)) return "warning";
+  if (["screening", "in_review", "in_progress", "contacted", "matching", "call_scheduled", "interviewed", "pending"].includes(status)) return "warning";
   return "neutral";
 }
 

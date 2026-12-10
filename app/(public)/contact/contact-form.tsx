@@ -30,7 +30,7 @@ export function ContactForm({ defaultInterest }: { defaultInterest?: string }) {
       <Field label="I'm interested in">
         <Select name="interest" defaultValue={defaultInterest ?? "talent"}>
           <option value="talent">Hiring Salesforce talent</option>
-          <option value="agentic">The Salesforce Delivery Agent</option>
+          <option value="agentic">DX AI</option>
           <option value="partner">Becoming a consulting partner</option>
           <option value="developer">Joining as a developer</option>
           <option value="other">Something else</option>

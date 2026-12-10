@@ -17,6 +17,10 @@ export interface SignUpMetadata {
   first_name: string;
   last_name: string;
   company_name?: string;
+  /** ISO time the user ticked the Terms of Use / Privacy Policy box at registration. */
+  terms_accepted_at?: string;
+  /** `LEGAL.version` of the terms and privacy policy accepted. */
+  terms_version?: string;
 }
 
 /** Public sign-ups are only ever company users or developers; owners use the separate DX Console. */

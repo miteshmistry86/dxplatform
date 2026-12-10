@@ -11,6 +11,8 @@ import {
   FolderKanban,
   Inbox,
   LayoutDashboard,
+  Sparkles,
+  ShieldCheck,
   Users,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -23,6 +25,8 @@ const ICONS = {
   projects: FolderKanban,
   requests: Briefcase,
   contacts: Inbox,
+  dataRequests: ShieldCheck,
+  accessRequests: Sparkles,
   reference: Database,
   activity: Activity,
 };

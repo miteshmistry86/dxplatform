@@ -43,6 +43,51 @@ export const CONTACT_STATUS_LABELS: Record<string, string> = {
   closed: "Closed",
 };
 
+export const DATA_REQUEST_STATUS_LABELS: Record<string, string> = {
+  new: "New",
+  in_progress: "In progress",
+  completed: "Completed",
+  rejected: "Rejected",
+};
+
+export const DATA_REQUEST_TYPE_LABELS: Record<string, string> = {
+  access: "Access / copy",
+  correction: "Correction",
+  deletion: "Deletion",
+  restriction_objection: "Restriction / objection",
+  other: "Other",
+};
+
+export const ACCESS_REQUEST_STATUS_LABELS: Record<string, string> = {
+  new: "New",
+  contacted: "Contacted",
+  approved: "Approved",
+  declined: "Declined",
+};
+
+export const ACCESS_INTEREST_LABELS: Record<string, string> = {
+  pre_sales: "Pre-sales",
+  discovery: "Discovery",
+  design: "Design",
+  implementation: "Implementation",
+  deployment: "Deployment",
+};
+
+export const TEAM_SIZE_LABELS: Record<string, string> = {
+  "1": "Just me",
+  "2-10": "2–10",
+  "11-50": "11–50",
+  "51-200": "51–200",
+  "200+": "200+",
+};
+
+/** UK / EU GDPR: respond within one calendar month of receipt (extendable by two months). */
+export function dataRequestDueDate(receivedAt: Date | string) {
+  const due = new Date(receivedAt);
+  due.setMonth(due.getMonth() + 1);
+  return due;
+}
+
 export const SHORTLIST_LABELS: Record<string, string> = {
   shortlisted: "Shortlisted",
   interviewed: "Interviewed",

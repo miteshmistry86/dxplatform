@@ -115,6 +115,29 @@ export const contactRequestStatus = pgEnum("contact_request_status", [
   "closed",
 ]);
 
+/** UK / EU GDPR data subject request types (submitted via the public /data-request form). */
+export const dataRequestType = pgEnum("data_request_type", [
+  "access",
+  "correction",
+  "deletion",
+  "restriction_objection",
+  "other",
+]);
+
+export const dataRequestStatus = pgEnum("data_request_status", [
+  "new",
+  "in_progress",
+  "completed",
+  "rejected",
+]);
+
+export const accessRequestStatus = pgEnum("access_request_status", [
+  "new",
+  "contacted",
+  "approved",
+  "declined",
+]);
+
 // ---------------------------------------------------------------------------
 // Reference data
 // ---------------------------------------------------------------------------
@@ -479,6 +502,48 @@ export const contactRequests = pgTable("contact_requests", {
   status: contactRequestStatus("status").notNull().default("new"),
   ...timestamps,
 });
+
+/** Data subject requests from the public form. Owners handle them manually in the DX Console. */
+export const dataRequests = pgTable(
+  "data_requests",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    name: text("name").notNull(),
+    email: text("email").notNull(),
+    requestType: dataRequestType("request_type").notNull(),
+    details: text("details"),
+    status: dataRequestStatus("status").notNull().default("new"),
+    /** Internal notes: identity checks, what was done and when. Never shown to the requester. */
+    ownerNotes: text("owner_notes"),
+    resolvedAt: timestamp("resolved_at", { withTimezone: true }),
+    ...timestamps,
+  },
+  (t) => [index("data_requests_status_idx").on(t.status)],
+);
+
+/** "Request access to DX AI" registrations from the public /dx-ai page. Reviewed by owners in the DX Console. */
+export const accessRequests = pgTable(
+  "access_requests",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    name: text("name").notNull(),
+    email: text("email").notNull(),
+    company: text("company").notNull(),
+    jobTitle: text("job_title"),
+    /** Salesforce team size band, e.g. "11-50". */
+    teamSize: text("team_size"),
+    /** Lifecycle stages of interest: pre_sales, discovery, design, implementation, deployment. */
+    interests: text("interests").array().notNull().default([]),
+    message: text("message"),
+    /** When the requester ticked the privacy policy box. */
+    consentAt: timestamp("consent_at", { withTimezone: true }).notNull(),
+    status: accessRequestStatus("status").notNull().default("new"),
+    /** Internal notes. Never shown to the requester. */
+    ownerNotes: text("owner_notes"),
+    ...timestamps,
+  },
+  (t) => [index("access_requests_status_idx").on(t.status)],
+);
 
 /** Masked view defined in migration 0001; the only source companies query. */
 export const publicTalentProfiles = pgView("public_talent_profiles", {
