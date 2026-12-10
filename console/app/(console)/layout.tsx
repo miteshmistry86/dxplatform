@@ -11,13 +11,15 @@ import { signOut } from "../login/actions";
 export default async function ConsoleLayout({ children }: LayoutProps<"/">) {
   const owner = await requireOwner();
   const db = getDb();
-  const [[screening], [requests], [contacts]] = await Promise.all([
+  const [[screening], [requests], [contacts], [dataRequests], [accessRequests]] = await Promise.all([
     db
       .select({ n: count() })
       .from(schema.resourceProfiles)
       .where(inArray(schema.resourceProfiles.status, ["submitted", "screening"])),
     db.select({ n: count() }).from(schema.resourceRequests).where(eq(schema.resourceRequests.status, "new")),
     db.select({ n: count() }).from(schema.contactRequests).where(eq(schema.contactRequests.status, "new")),
+    db.select({ n: count() }).from(schema.dataRequests).where(eq(schema.dataRequests.status, "new")),
+    db.select({ n: count() }).from(schema.accessRequests).where(eq(schema.accessRequests.status, "new")),
   ]);
 
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL;
@@ -38,6 +40,8 @@ export default async function ConsoleLayout({ children }: LayoutProps<"/">) {
                   { href: "/screening", label: "Screening queue", icon: "screening", count: screening.n },
                   { href: "/requests", label: "Resource requests", icon: "requests", count: requests.n },
                   { href: "/contacts", label: "Contact enquiries", icon: "contacts", count: contacts.n },
+                  { href: "/access-requests", label: "DX AI access", icon: "accessRequests", count: accessRequests.n },
+                  { href: "/data-requests", label: "Data requests", icon: "dataRequests", count: dataRequests.n },
                 ],
               },
               {

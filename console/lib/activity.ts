@@ -17,6 +17,8 @@ const ACTIONS: Record<string, string> = {
   "shortlist.status": "Updated a shortlist",
   "assignment.create": "Assigned a resource",
   "contact.status": "Updated an enquiry",
+  "data_request.update": "Updated a data request",
+  "access_request.update": "Updated a DX AI access request",
   "reference.add": "Added reference data",
   "reference.toggle": "Toggled reference data",
   "reference.rename": "Renamed reference data",

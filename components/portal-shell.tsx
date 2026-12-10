@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
-import { LogOut } from "lucide-react";
+import Link from "next/link";
+import { LogOut, ShieldCheck } from "lucide-react";
 import { signOut } from "@/app/(auth)/actions";
 import { Logo } from "@/components/logo";
 import { PortalNav, type NavItem } from "@/components/portal-nav";
@@ -23,6 +24,12 @@ export function PortalShell({
         <PortalNav items={nav} />
         <div className="mt-auto border-t border-white/5 pt-4">
           <p className="truncate px-3 text-xs text-slate-500">{email}</p>
+          <Link
+            href="/data-request"
+            className="mt-2 flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-slate-400 hover:bg-white/5 hover:text-white"
+          >
+            <ShieldCheck size={16} /> Privacy &amp; your data
+          </Link>
           <form action={signOut}>
             <button className="mt-2 flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-slate-400 hover:bg-white/5 hover:text-white">
               <LogOut size={16} /> Sign out

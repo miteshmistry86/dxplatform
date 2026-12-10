@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 
 const NAV = [
   { href: "/services", label: "Services" },
-  { href: "/agentic-sdlc", label: "Agentic SDLC" },
+  { href: "/dx-ai", label: "DX AI" },
   { href: "/for-developers", label: "For Developers" },
   { href: "/about", label: "About" },
   { href: "/contact", label: "Contact" },

@@ -82,8 +82,8 @@ export default function HomePage() {
               <ButtonLink href="/register/company" className="px-6 py-3">
                 Find talent <ArrowRight size={16} />
               </ButtonLink>
-              <ButtonLink href="/agentic-sdlc" variant="secondary" className="px-6 py-3">
-                Explore the Delivery Agent
+              <ButtonLink href="/dx-ai" variant="secondary" className="px-6 py-3">
+                Explore DX AI
               </ButtonLink>
             </div>
           </div>
@@ -197,7 +197,7 @@ export default function HomePage() {
           <div className="grid items-center lg:grid-cols-2">
             <div className="p-10 md:p-14">
               <Eyebrow>
-                <Workflow size={14} /> Salesforce Delivery Agent
+                <Workflow size={14} /> DX AI
               </Eyebrow>
               <h2 className="mt-5 text-3xl font-semibold tracking-tight text-white md:text-4xl">
                 AI-powered developers. <span className="text-gradient">An agentified SDLC.</span>
@@ -207,7 +207,7 @@ export default function HomePage() {
                 designs and deployable Salesforce metadata. DX resources are trained to wield it, so you get
                 senior-level output, faster.
               </p>
-              <ButtonLink href="/agentic-sdlc" variant="secondary" className="mt-8">
+              <ButtonLink href="/dx-ai" variant="secondary" className="mt-8">
                 See how it works <ArrowRight size={16} />
               </ButtonLink>
             </div>

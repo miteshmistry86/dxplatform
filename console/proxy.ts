@@ -2,7 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { isOwner } from "@/lib/owners";
 
-const PUBLIC_PATHS = ["/login", "/auth/callback"];
+const PUBLIC_PATHS = ["/login", "/auth/callback", "/robots.txt"];
 
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });

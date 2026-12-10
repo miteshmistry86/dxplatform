@@ -3,6 +3,8 @@
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import type { FormState } from "@/lib/form";
+import { LEGAL } from "@/lib/legal";
+import { PasswordSchema } from "@/lib/password";
 import type { SignUpMetadata } from "@/lib/auth";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -43,15 +45,6 @@ export async function signIn(_: FormState, formData: FormData): Promise<FormStat
   redirect(safeNext(parsed.data.next));
 }
 
-// Supabase Auth hashes passwords with bcrypt, which only uses the first 72 bytes.
-const PasswordSchema = z
-  .string()
-  .min(8, "Password must be at least 8 characters")
-  .max(72, "Password must be at most 72 characters")
-  .regex(/[a-z]/, "Password must include a lowercase letter")
-  .regex(/[A-Z]/, "Password must include an uppercase letter")
-  .regex(/\d/, "Password must include a number");
-
 const SignUpSchema = z
   .object({
     account_type: z.enum(["company", "developer"]),
@@ -61,8 +54,11 @@ const SignUpSchema = z
     email: z.email("Please enter a valid email"),
     password: PasswordSchema,
     confirm_password: z.string().min(1, "Please confirm your password"),
+    accept_terms: z.literal("on", "Please accept the Terms of Use and Privacy Policy to continue"),
   })
   .refine((d) => d.password === d.confirm_password, { message: "Passwords do not match" });
+
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 
 export async function signUp(_: FormState, formData: FormData): Promise<FormState> {
   const values = {
@@ -70,6 +66,7 @@ export async function signUp(_: FormState, formData: FormData): Promise<FormStat
     last_name: field(formData, "last_name"),
     company_name: field(formData, "company_name"),
     email: field(formData, "email"),
+    accept_terms: field(formData, "accept_terms"),
   };
   const fail = (error: string): FormState => ({ error, values });
 
@@ -86,14 +83,22 @@ export async function signUp(_: FormState, formData: FormData): Promise<FormStat
     return fail("Company name is required");
   }
 
-  const metadata: SignUpMetadata = { account_type, first_name, last_name, company_name };
+  const metadata: SignUpMetadata = {
+    account_type,
+    first_name,
+    last_name,
+    company_name,
+    // Record of consent to the Terms of Use and Privacy Policy, kept on the Supabase auth user.
+    terms_accepted_at: new Date().toISOString(),
+    terms_version: LEGAL.version,
+  };
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase.auth.signUp({
     email,
     password,
     options: {
       data: metadata,
-      emailRedirectTo: `${process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"}/auth/callback`,
+      emailRedirectTo: `${SITE_URL}/auth/callback`,
     },
   });
   if (error) return fail(error.message);
@@ -108,6 +113,65 @@ export async function signUp(_: FormState, formData: FormData): Promise<FormStat
     ok: true,
     message: "Check your inbox. We've sent you a link to confirm your email address.",
   };
+}
+
+const ResetRequestSchema = z.object({ email: z.email("Please enter a valid email") });
+
+const RESET_SENT: FormState = {
+  ok: true,
+  message:
+    "If an account exists for that email, we've sent a link to reset your password. It expires in one hour. Check your spam folder if it doesn't arrive.",
+};
+
+/** Sends a Supabase password reset email. Never reveals whether the email has an account. */
+export async function requestPasswordReset(_: FormState, formData: FormData): Promise<FormState> {
+  const parsed = ResetRequestSchema.safeParse({ email: field(formData, "email") });
+  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Invalid input", values: { email: field(formData, "email") } };
+
+  const supabase = await createSupabaseServerClient();
+  const { error } = await supabase.auth.resetPasswordForEmail(parsed.data.email, {
+    redirectTo: `${SITE_URL}/auth/callback?next=/reset-password`,
+  });
+  // Rate limits and unknown emails get the same answer, so the response can't be used to probe accounts.
+  if (error) console.error("resetPasswordForEmail failed:", error.code ?? error.message);
+  return RESET_SENT;
+}
+
+const NewPasswordSchema = z
+  .object({
+    password: PasswordSchema,
+    confirm_password: z.string().min(1, "Please confirm your password"),
+  })
+  .refine((d) => d.password === d.confirm_password, { message: "Passwords do not match" });
+
+/** Sets a new password for the user signed in via a recovery link, then signs them out everywhere. */
+export async function updatePassword(_: FormState, formData: FormData): Promise<FormState> {
+  const parsed = NewPasswordSchema.safeParse({
+    password: field(formData, "password"),
+    confirm_password: field(formData, "confirm_password"),
+  });
+  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Invalid input" };
+
+  const supabase = await createSupabaseServerClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) {
+    return { error: "Your reset link has expired. Please request a new one." };
+  }
+
+  const { error } = await supabase.auth.updateUser({ password: parsed.data.password });
+  if (error?.code === "same_password") {
+    return { error: "Your new password must be different from your current one." };
+  }
+  if (error?.code === "weak_password") {
+    return { error: "That password is too weak. Please choose a stronger one." };
+  }
+  if (error) return { error: "We couldn't update your password. Please request a new reset link and try again." };
+
+  // End every session, including any an attacker might hold, and ask for the new password.
+  await supabase.auth.signOut({ scope: "global" });
+  redirect("/login?reset=success");
 }
 
 export async function signOut() {

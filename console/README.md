@@ -11,6 +11,8 @@ Supabase Postgres database as the public platform, using the shared schema in `.
 | Screening queue | Submitted candidate profiles, oldest first; approve, reject or log a screening call |
 | Resource requests | What companies asked for; set requirements, shortlist, assign talent |
 | Contact enquiries | Messages from the public contact form |
+| DX AI access | "Request access to DX AI" registrations from the public `/dx-ai` page: status (new, contacted, approved, declined), private notes |
+| Data requests | UK / EU GDPR requests from the public `/data-request` form: status, reply-by date, internal notes, matching records. Handled manually; the console never deletes data automatically |
 | Candidates | Full, unmasked records: details, profile, skills, certifications, experience |
 | Companies | Clients and partners, with their people, logins, projects and requests |
 | Projects | Engagements that requests and placements belong to |
@@ -25,7 +27,7 @@ Supabase Postgres database as the public platform, using the shared schema in `.
 - Every page and server action re-checks the signed-in email against `CONSOLE_OWNER_EMAILS`. Removing an address
   locks that person out on their next request.
 - The console uses its own session cookie (`dx-console-auth`), separate from the public site's.
-- Pages send `X-Robots-Tag: noindex` and `X-Frame-Options: DENY`.
+- Pages send `X-Robots-Tag: noindex` and `X-Frame-Options: DENY`, and `/robots.txt` disallows all crawling.
 
 ## Run locally
 

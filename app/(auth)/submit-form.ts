@@ -12,7 +12,8 @@ export function submitWithFields(action: (formData: FormData) => void) {
     const form = event.currentTarget;
     const formData = new FormData(form);
     for (const element of form.elements) {
-      if (element instanceof HTMLInputElement && element.name) {
+      // Checkboxes and radios are already in FormData only when checked; copying `.value` would always send "on".
+      if (element instanceof HTMLInputElement && element.name && element.type !== "checkbox" && element.type !== "radio") {
         formData.set(element.name, element.value);
       }
     }

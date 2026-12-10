@@ -14,6 +14,8 @@ const ENTITY_LINKS: Record<string, string> = {
   projects: "/projects",
   resource_requests: "/requests",
   resource_profiles: "/screening",
+  data_requests: "/data-requests",
+  access_requests: "/access-requests",
 };
 
 export default async function ActivityPage() {
